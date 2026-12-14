@@ -272,3 +272,43 @@ Feature: CAMARA Application Endpoint Registration API, vwip - Operations registe
     And the response property "$.status" is 404
     And the response property "$.code" is "NOT_FOUND"
     And the response property "$.message" contains a user friendly text
+
+  # Error code 429
+
+  @application_endpoint_registration_429.1_too_many_requests
+  # To test this scenario, the environment has to be configured to reject requests once the request rate threshold is reached
+  Scenario Outline: Request is rejected because the request rate threshold has been reached
+    Given a valid request for "<operationId>"
+    And the threshold of requests has been reached
+    When the request "<operationId>" is sent
+    Then the response status code is 429
+    And the response property "$.status" is 429
+    And the response property "$.code" is "TOO_MANY_REQUESTS"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | operationId                          |
+      | registerApplicationEndpoints         |
+      | getAllRegisteredApplicationEndpoints |
+      | getApplicationEndpointsById          |
+      | updateApplicationEndpoint            |
+      | deregisterApplicationEndpoint        |
+
+  @application_endpoint_registration_429.2_quota_exceeded
+  # To test this scenario, the environment has to be configured with a request quota for the API client, and that quota has to be exhausted
+  Scenario Outline: Request is rejected because the API client has exceeded its request quota
+    Given a valid request for "<operationId>"
+    And the API client has exceeded its request quota
+    When the request "<operationId>" is sent
+    Then the response status code is 429
+    And the response property "$.status" is 429
+    And the response property "$.code" is "QUOTA_EXCEEDED"
+    And the response property "$.message" contains a user friendly text
+
+    Examples:
+      | operationId                          |
+      | registerApplicationEndpoints         |
+      | getAllRegisteredApplicationEndpoints |
+      | getApplicationEndpointsById          |
+      | updateApplicationEndpoint            |
+      | deregisterApplicationEndpoint        |
